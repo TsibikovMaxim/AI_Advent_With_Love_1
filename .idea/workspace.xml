@@ -4,10 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="d5d94f84-bf0f-47f7-927a-eea7e5d4aa86" name="Changes" comment="day 2">
-      <change afterPath="$PROJECT_DIR$/src/main/kotlin/org/example/model/ChatMessage.kt" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/kotlin/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/Main.kt" afterDir="false" />
+    <list default="true" id="d5d94f84-bf0f-47f7-927a-eea7e5d4aa86" name="Changes" comment="day 3">
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/org/example/api/ProxyApiClient.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/org/example/api/ProxyApiClient.kt" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/kotlin/org/example/cli/Main.kt" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/kotlin/org/example/cli/Main.kt" afterDir="false" />
     </list>
@@ -24,7 +21,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="day3" />
+        <entry key="$PROJECT_DIR$" value="day4" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -48,7 +45,7 @@
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "day4",
+    "git-widget-placeholder": "day5",
     "kotlin-language-version-configured": "true"
   }
 }]]></component>
@@ -88,11 +85,20 @@
       <option name="project" value="LOCAL" />
       <updated>1771406957796</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="day 3">
+      <option name="closed" value="true" />
+      <created>1771858788389</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1771858788389</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="day 2" />
-    <option name="LAST_COMMIT_MESSAGE" value="day 2" />
+    <MESSAGE value="day 3" />
+    <option name="LAST_COMMIT_MESSAGE" value="day 3" />
   </component>
 </project>

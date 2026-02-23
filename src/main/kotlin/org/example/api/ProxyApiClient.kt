@@ -7,12 +7,24 @@ import java.net.http.HttpResponse
 import org.example.config.AppConfig
 import org.example.model.ChatMessage
 
+data class CompletionResult(
+    val content: String,
+    val promptTokens: Int?,
+    val completionTokens: Int?,
+    val totalTokens: Int?,
+    val model: String?,
+)
+
 class ProxyApiClient(
     private val config: AppConfig,
     private val httpClient: HttpClient = HttpClient.newHttpClient(),
 ) {
-    fun complete(messages: List<ChatMessage>, temperature: Double? = null): String {
-        val requestBody = buildRequestBody(messages, temperature)
+    fun complete(
+        messages: List<ChatMessage>,
+        model: String,
+        temperature: Double? = null,
+    ): CompletionResult {
+        val requestBody = buildRequestBody(messages, model, temperature)
 
         val request = HttpRequest.newBuilder()
             .uri(URI.create(config.endpoint))
@@ -25,18 +37,33 @@ class ProxyApiClient(
         if (response.statusCode() !in 200..299) {
             error("API error ${response.statusCode()}: ${response.body()}")
         }
-        return extractContent(response.body())
+        return parseResponse(response.body())
     }
 
-    private fun buildRequestBody(messages: List<ChatMessage>, temperature: Double?): String {
+    private fun buildRequestBody(messages: List<ChatMessage>, model: String, temperature: Double?): String {
         val serializedMessages = messages.joinToString(",") { message ->
             """{"role":"${escapeJson(message.role)}","content":"${escapeJson(message.content)}"}"""
         }
         val temperatureField = if (temperature == null) "" else ""","temperature":$temperature"""
-        return """{"model":"${escapeJson(config.model)}","messages":[$serializedMessages]$temperatureField}"""
+        return """{"model":"${escapeJson(model)}","messages":[$serializedMessages]$temperatureField}"""
     }
 
-    private fun extractContent(json: String): String {
+    private fun parseResponse(json: String): CompletionResult {
+        val content = extractMessageContent(json)
+        val responseModel = extractTopLevelString(json, "model")
+        val usageStart = json.indexOf("\"usage\"")
+        val usageJson = if (usageStart >= 0) json.substring(usageStart) else json
+
+        return CompletionResult(
+            content = content.trim(),
+            promptTokens = extractInt(usageJson, "prompt_tokens"),
+            completionTokens = extractInt(usageJson, "completion_tokens"),
+            totalTokens = extractInt(usageJson, "total_tokens"),
+            model = responseModel,
+        )
+    }
+
+    private fun extractMessageContent(json: String): String {
         val startAt = json.indexOf("\"message\"").let { if (it >= 0) it else 0 }
         val keyIndex = json.indexOf("\"content\"", startAt)
         if (keyIndex < 0) error("Unexpected response: $json")
@@ -48,8 +75,33 @@ class ProxyApiClient(
         while (i < json.length && json[i].isWhitespace()) i++
         if (i >= json.length || json[i] != '"') error("Unexpected response: $json")
 
-        val content = parseJsonString(json, i)
-        return content.trim().ifBlank { error("Empty model response: $json") }
+        return parseJsonString(json, i)
+    }
+
+    private fun extractTopLevelString(json: String, key: String): String? {
+        val keyIndex = json.indexOf("\"$key\"")
+        if (keyIndex < 0) return null
+        var i = keyIndex + key.length + 2
+        while (i < json.length && json[i].isWhitespace()) i++
+        if (i >= json.length || json[i] != ':') return null
+        i++
+        while (i < json.length && json[i].isWhitespace()) i++
+        if (i >= json.length || json[i] != '"') return null
+        return parseJsonString(json, i)
+    }
+
+    private fun extractInt(json: String, key: String): Int? {
+        val keyIndex = json.indexOf("\"$key\"")
+        if (keyIndex < 0) return null
+        var i = keyIndex + key.length + 2
+        while (i < json.length && json[i].isWhitespace()) i++
+        if (i >= json.length || json[i] != ':') return null
+        i++
+        while (i < json.length && json[i].isWhitespace()) i++
+        val start = i
+        while (i < json.length && json[i].isDigit()) i++
+        if (i == start) return null
+        return json.substring(start, i).toIntOrNull()
     }
 
     private fun escapeJson(value: String): String {
