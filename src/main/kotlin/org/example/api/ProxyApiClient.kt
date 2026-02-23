@@ -4,6 +4,7 @@ import java.net.URI
 import java.net.http.HttpClient
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
+import kotlinx.coroutines.future.await
 import org.example.config.AppConfig
 import org.example.model.ChatMessage
 
@@ -19,7 +20,7 @@ class ProxyApiClient(
     private val config: AppConfig,
     private val httpClient: HttpClient = HttpClient.newHttpClient(),
 ) {
-    fun complete(
+    suspend fun complete(
         messages: List<ChatMessage>,
         model: String,
         temperature: Double? = null,
@@ -33,7 +34,7 @@ class ProxyApiClient(
             .POST(HttpRequest.BodyPublishers.ofString(requestBody))
             .build()
 
-        val response = httpClient.send(request, HttpResponse.BodyHandlers.ofString())
+        val response = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
         if (response.statusCode() !in 200..299) {
             error("API error ${response.statusCode()}: ${response.body()}")
         }
